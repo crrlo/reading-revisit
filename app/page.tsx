@@ -21,6 +21,13 @@ async function Home() {
     .eq("status", "reading")
     .order("created_at", { ascending: false });
 
+  const { data: finishedBooks, error: finishedError } = await supabase
+    .from("books")
+    .select("id, title")
+    .eq("status", "finished")
+    .order("read_month", { ascending: false })
+    .order("created_at", { ascending: false });
+
   // 직전 책: 읽는 중인 책 중 가장 최근에 기록한 책. 기록이 없으면 가장 최근에 추가한 책.
   const { data: lastRecords } = await supabase
     .from("records")
@@ -68,6 +75,27 @@ async function Home() {
         ) : (
           <ul className="divide-y rounded border">
             {books.map((book) => (
+              <li key={book.id}>
+                <Link href={`/books/${book.id}`} className="block px-3 py-2">
+                  {book.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-bold">읽은 책</h2>
+        {finishedError ? (
+          <p role="alert" className="text-red-600">
+            읽은 책 목록을 불러오지 못했습니다.
+          </p>
+        ) : finishedBooks.length === 0 ? (
+          <p>아직 읽은 책이 없습니다.</p>
+        ) : (
+          <ul className="divide-y rounded border">
+            {finishedBooks.map((book) => (
               <li key={book.id}>
                 <Link href={`/books/${book.id}`} className="block px-3 py-2">
                   {book.title}

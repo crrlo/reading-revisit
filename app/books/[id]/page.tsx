@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
+import { FinishForm } from "./finish-form";
 import { RecordForm } from "./record-form";
 
 const STATUS_LABEL: Record<string, string> = {
@@ -36,7 +37,7 @@ async function Book({ params }: Pick<PageProps<"/books/[id]">, "params">) {
   // 남의 책은 권한(RLS) 때문에 결과가 없으므로 "없는 책"이 된다.
   const { data: book, error } = await supabase
     .from("books")
-    .select("title, status")
+    .select("title, status, read_month, rating")
     .eq("id", id)
     .maybeSingle();
 
@@ -49,12 +50,33 @@ async function Book({ params }: Pick<PageProps<"/books/[id]">, "params">) {
     .eq("book_id", id)
     .order("created_at", { ascending: false });
 
+  // 읽은 달은 "2026-12-01"처럼 저장되어 있다.
+  const [readYear, readMonth] = book.read_month?.split("-") ?? [];
+  const summary = [
+    STATUS_LABEL[book.status],
+    readYear && `${readYear}년 ${Number(readMonth)}월`,
+    book.rating && `★${book.rating}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  // 고를 수 있는 연도: 올해부터 10년 전까지
+  const thisYear = Number(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Seoul",
+      year: "numeric",
+    }).format(new Date()),
+  );
+  const years = Array.from({ length: 11 }, (_, i) => thisYear - i);
+
   return (
     <>
       <section className="space-y-2">
         <h1 className="text-2xl font-bold">{book.title}</h1>
-        <p>{STATUS_LABEL[book.status]}</p>
+        <p>{summary}</p>
       </section>
+
+      {book.status === "reading" && <FinishForm bookId={id} years={years} />}
 
       <RecordForm bookId={id} />
 
