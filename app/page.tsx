@@ -21,6 +21,16 @@ async function Home() {
     .eq("status", "reading")
     .order("created_at", { ascending: false });
 
+  // 직전 책: 읽는 중인 책 중 가장 최근에 기록한 책. 기록이 없으면 가장 최근에 추가한 책.
+  const { data: lastRecords } = await supabase
+    .from("records")
+    .select("book_id, books!inner(status)")
+    .eq("books.status", "reading")
+    .order("created_at", { ascending: false })
+    .limit(1);
+  const lastBook =
+    books?.find((book) => book.id === lastRecords?.[0]?.book_id) ?? books?.[0];
+
   return (
     <>
       <header className="flex items-center justify-between gap-4">
@@ -39,6 +49,15 @@ async function Home() {
             책 추가
           </Link>
         </div>
+
+        {lastBook && (
+          <Link
+            href={`/books/${lastBook.id}`}
+            className="block rounded border px-3 py-2 font-bold"
+          >
+            기록 남기기: {lastBook.title}
+          </Link>
+        )}
 
         {error ? (
           <p role="alert" className="text-red-600">

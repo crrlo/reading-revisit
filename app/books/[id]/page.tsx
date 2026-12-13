@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
+import { RecordForm } from "./record-form";
 
 const STATUS_LABEL: Record<string, string> = {
   reading: "읽는 중",
@@ -42,10 +43,44 @@ async function Book({ params }: Pick<PageProps<"/books/[id]">, "params">) {
   if (error) throw new Error(error.message);
   if (!book) notFound();
 
+  const { data: records, error: recordsError } = await supabase
+    .from("records")
+    .select("id, note, created_at")
+    .eq("book_id", id)
+    .order("created_at", { ascending: false });
+
   return (
-    <section className="space-y-2">
-      <h1 className="text-2xl font-bold">{book.title}</h1>
-      <p>{STATUS_LABEL[book.status]}</p>
-    </section>
+    <>
+      <section className="space-y-2">
+        <h1 className="text-2xl font-bold">{book.title}</h1>
+        <p>{STATUS_LABEL[book.status]}</p>
+      </section>
+
+      <RecordForm bookId={id} />
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-bold">남긴 기록</h2>
+        {recordsError ? (
+          <p role="alert" className="text-red-600">
+            기록을 불러오지 못했습니다.
+          </p>
+        ) : records.length === 0 ? (
+          <p>아직 기록이 없습니다.</p>
+        ) : (
+          <ul className="divide-y rounded border">
+            {records.map((record) => (
+              <li key={record.id} className="space-y-1 px-3 py-2">
+                <p className="whitespace-pre-wrap break-words">{record.note}</p>
+                <p className="text-sm text-gray-500">
+                  {new Date(record.created_at).toLocaleDateString("ko-KR", {
+                    timeZone: "Asia/Seoul",
+                  })}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
   );
 }
