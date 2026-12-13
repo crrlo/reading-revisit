@@ -46,7 +46,7 @@ async function Book({ params }: Pick<PageProps<"/books/[id]">, "params">) {
 
   const { data: records, error: recordsError } = await supabase
     .from("records")
-    .select("id, note, created_at")
+    .select("id, note, created_at, decision")
     .eq("book_id", id)
     .order("created_at", { ascending: false });
 
@@ -77,6 +77,16 @@ async function Book({ params }: Pick<PageProps<"/books/[id]">, "params">) {
       </section>
 
       {book.status === "reading" && <FinishForm bookId={id} years={years} />}
+
+      {(book.status === "finished" || book.status === "stopped") &&
+        records?.some((record) => !record.decision) && (
+          <Link
+            href={`/books/${id}/choose`}
+            className="block rounded border px-3 py-2 font-bold"
+          >
+            자주 볼 것 고르기
+          </Link>
+        )}
 
       <RecordForm bookId={id} />
 

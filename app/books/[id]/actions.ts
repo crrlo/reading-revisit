@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 
 export type CreateRecordState = { error: string; note: string };
@@ -77,5 +78,6 @@ export async function finishBook(
 
   revalidatePath(`/books/${bookId}`);
   revalidatePath("/");
-  return { error: "", year: "", month: "", rating: "" };
+  // 다 읽었으면 바로 간직할 것을 고르러 간다.
+  redirect(`/books/${bookId}/choose`);
 }
