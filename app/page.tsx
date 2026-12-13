@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
 import { signOut } from "./auth/actions";
+import { ReturnedRecord } from "./returned-record";
 
 export default function HomePage() {
   return (
@@ -48,6 +49,8 @@ async function Home() {
           </button>
         </form>
       </header>
+
+      <ReturnedRecord supabase={supabase} userId={user.id} />
 
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-4">
