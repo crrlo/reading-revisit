@@ -48,16 +48,13 @@ async function Home() {
 
   return (
     <>
-      <header className="between">
-        <span className="small">{user.email}</span>
+      <header className="flex justify-end">
         <form action={signOut}>
           <button type="submit" className="btn">
             로그아웃
           </button>
         </form>
       </header>
-
-      <h1 className="title">다시 만나는 구절</h1>
 
       <ReturnedRecord supabase={supabase} userId={user.id} />
 

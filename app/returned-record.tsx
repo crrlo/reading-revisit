@@ -117,7 +117,7 @@ export async function ReturnedRecord({
               timeZone: "Asia/Seoul",
             })}
           </p>
-          <Preview recordId={record.id} note={record.note} />
+          <Preview key={record.id} note={record.note} />
         </article>
       )}
     </section>
