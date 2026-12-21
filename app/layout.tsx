@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { Suspense } from "react";
+import { Flash } from "./flash";
 import "./globals.css";
 
 // 본문 글꼴(Pretendard)과 손글씨 글꼴(나눔손글씨 암스테르담). 둘 다 OFL-1.1.
@@ -22,7 +24,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko" className={`${body.variable} ${hand.variable} antialiased`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Suspense>
+          <Flash />
+        </Suspense>
+      </body>
     </html>
   );
 }

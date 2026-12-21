@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
+import { setFlash } from "@/lib/flash";
 
 export type CreateBookState = { error: string; title: string };
 
@@ -25,5 +26,6 @@ export async function createBook(
   }
 
   revalidatePath("/");
+  await setFlash("book");
   redirect("/");
 }

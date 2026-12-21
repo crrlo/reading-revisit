@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
+import { setFlash } from "@/lib/flash";
 
 export async function chooseRecord(
   bookId: string,
@@ -32,6 +33,7 @@ export async function chooseRecord(
 
   if (error) throw new Error(error.message);
 
+  await setFlash(decision);
   revalidatePath(`/books/${bookId}`);
   revalidatePath(`/books/${bookId}/choose`);
 }

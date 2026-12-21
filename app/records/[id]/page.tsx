@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
+import { LoadingCards } from "../../loading-cards";
 
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -13,7 +14,7 @@ export default function RecordPage({ params }: PageProps<"/records/[id]">) {
       <Link href="/" className="textlink">
         ← 처음으로
       </Link>
-      <Suspense fallback={<p>불러오는 중…</p>}>
+      <Suspense fallback={<LoadingCards />}>
         <FullRecord params={params} />
       </Suspense>
       </div>

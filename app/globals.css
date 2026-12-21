@@ -80,6 +80,37 @@ body {
   .error {
     color: var(--error);
   }
+  /* 글자 링크도 누르는 높이는 44px */
+  .textlink,
+  .hit {
+    position: relative;
+  }
+  .textlink::after,
+  .hit::after {
+    content: "";
+    position: absolute;
+    inset: -8px 0;
+  }
+
+  /* 결과 알림: 화면 아래 토스트 */
+  .toast-area {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--page);
+    display: flex;
+    justify-content: center;
+    padding: 0 var(--gap);
+    pointer-events: none;
+  }
+  .toast {
+    width: 360px;
+    max-width: 100%;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: var(--radius);
+    padding: 12px 24px;
+  }
 
   /* 카드와 줄: 선 없이 바탕으로 묶는다 */
   .card,

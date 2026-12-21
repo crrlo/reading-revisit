@@ -102,7 +102,13 @@ export async function ReturnedRecord({
           다시 만날 기록을 불러오지 못했습니다.
         </p>
       ) : record === null ? (
-        <p>아직 다시 만날 기록이 없습니다.</p>
+        <div className="stack">
+          <p>아직 다시 만날 기록이 없습니다.</p>
+          <p className="small">
+            다 읽은 책에서 ‘자주보기’를 고르면, 7일 뒤부터 하루에 하나씩 여기에
+            나타납니다.
+          </p>
+        </div>
       ) : (
         <article className="card">
           <p className="small">

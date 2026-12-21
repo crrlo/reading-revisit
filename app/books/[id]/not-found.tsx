@@ -1,14 +1,5 @@
-import Link from "next/link";
+import { Missing } from "../../missing";
 
 export default function BookNotFound() {
-  return (
-    <main className="page">
-      <div className="wrap">
-      <p>없는 책입니다.</p>
-      <Link href="/" className="textlink">
-        ← 처음으로
-      </Link>
-      </div>
-    </main>
-  );
+  return <Missing title="없는 책입니다." />;
 }

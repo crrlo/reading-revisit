@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
+import { LoadingCards } from "../../loading-cards";
 import { Star } from "../../star";
 import { FinishForm } from "./finish-form";
 import { RecordForm } from "./record-form";
@@ -30,7 +31,7 @@ export default function BookPage({ params }: PageProps<"/books/[id]">) {
       <Link href="/" className="textlink">
         ← 처음으로
       </Link>
-      <Suspense fallback={<p>불러오는 중…</p>}>
+      <Suspense fallback={<LoadingCards />}>
         <Book params={params} />
       </Suspense>
       </div>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
 import { signOut } from "./auth/actions";
+import { LoadingCards } from "./loading-cards";
 import { ReturnedRecord } from "./returned-record";
 import { Star } from "./star";
 
@@ -9,7 +10,7 @@ export default function HomePage() {
   return (
     <main className="page">
       <div className="wrap">
-        <Suspense fallback={<p>불러오는 중…</p>}>
+        <Suspense fallback={<LoadingCards />}>
           <Home />
         </Suspense>
       </div>
@@ -78,7 +79,9 @@ async function Home() {
           <ul className="stack">
             {readingBooks.map((book) => (
               <li key={book.id} className="row">
-                <Link href={`/books/${book.id}`}>{book.title}</Link>
+                <Link href={`/books/${book.id}`} className="hit">
+                  {book.title}
+                </Link>
                 <Link href={`/books/${book.id}`} className="btn">
                   기록 남기기
                 </Link>

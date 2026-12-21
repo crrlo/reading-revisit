@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
+import { LoadingCards } from "../../../loading-cards";
 import { chooseRecord } from "./actions";
+import { ChooseButtons } from "./buttons";
 
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -16,7 +18,7 @@ export default function ChoosePage({
       <Link href="/" className="textlink">
         ← 처음으로
       </Link>
-      <Suspense fallback={<p>불러오는 중…</p>}>
+      <Suspense fallback={<LoadingCards />}>
         <Choose params={params} />
       </Suspense>
       </div>
@@ -88,22 +90,7 @@ async function Choose({
                     action={chooseRecord.bind(null, id, record.id)}
                     className="actions"
                   >
-                    <button
-                      type="submit"
-                      name="decision"
-                      value="keep"
-                      className="btn btn-main"
-                    >
-                      자주보기
-                    </button>
-                    <button
-                      type="submit"
-                      name="decision"
-                      value="pass"
-                      className="btn"
-                    >
-                      보관해두기
-                    </button>
+                    <ChooseButtons />
                   </form>
                 )}
               </li>
