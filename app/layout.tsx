@@ -11,9 +11,22 @@ const body = localFont({
   variable: "--font-body",
 });
 
+const TITLE = "다시 만나는 구절";
+const DESCRIPTION =
+  "종이책에 밑줄 긋고 옮겨 적는 사람을 위한 독서 기록. 간직할 것을 고르면 나중에 다시 만나게 해 줍니다.";
+
 export const metadata: Metadata = {
-  title: "다시 만나는 구절",
-  description: "읽고 남긴 것을 다시 만나는 독서 기록",
+  metadataBase: new URL("https://reading-revisit.vercel.app"),
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    locale: "ko_KR",
+    siteName: TITLE,
+    title: TITLE,
+    description: DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

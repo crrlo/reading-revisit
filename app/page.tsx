@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { signOut } from "./auth/actions";
 import { LoadingCards } from "./loading-cards";
 import { ReturnedRecord } from "./returned-record";
-import { Star } from "./star";
+import { Shelf } from "./shelf";
 
 export default function HomePage() {
   return (
@@ -73,18 +73,12 @@ async function Home() {
         ) : readingBooks.length === 0 ? (
           <p>아직 읽는 중인 책이 없습니다.</p>
         ) : (
-          <ul className="stack">
-            {readingBooks.map((book) => (
-              <li key={book.id} className="row">
-                <Link href={`/books/${book.id}`} className="hit">
-                  {book.title}
-                </Link>
-                <Link href={`/books/${book.id}`} className="btn">
-                  기록 남기기
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <Shelf
+            key={readingBooks[0].id}
+            books={readingBooks}
+            initialId={readingBooks[0].id}
+            mascot
+          />
         )}
       </section>
 
@@ -97,32 +91,9 @@ async function Home() {
         ) : finishedBooks.length === 0 ? (
           <p>아직 읽은 책이 없습니다.</p>
         ) : (
-          <ul className="stack">
-            {finishedBooks.map((book) => (
-              <li key={book.id}>
-                <Link href={`/books/${book.id}`} className="row">
-                  <span>{book.title}</span>
-                  <span className="meta">
-                    <span className="small">{shortMonth(book.read_month)}</span>
-                    <span>
-                      <Star />
-                      {book.rating}
-                    </span>
-                    <span className="badge badge-navy">읽은 책</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <Shelf books={finishedBooks} />
         )}
       </section>
     </>
   );
-}
-
-// "2026-12-01" → "26년도 12월"
-function shortMonth(value: string | null) {
-  if (!value) return "";
-  const [year, month] = value.split("-");
-  return `${year.slice(2)}년도 ${Number(month)}월`;
 }

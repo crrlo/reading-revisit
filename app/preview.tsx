@@ -15,11 +15,16 @@ export function Preview({ note }: { note: string }) {
     if (!element || open) return;
 
     // 화면 너비가 바뀌면 줄 수도 바뀌므로 다시 잰다.
-    const observer = new ResizeObserver(() => {
+    const measure = () =>
       setOverflows(element.scrollHeight > element.clientHeight + 1);
-    });
+    const observer = new ResizeObserver(measure);
     observer.observe(element);
-    return () => observer.disconnect();
+    // 글꼴을 늦게 받으면 칸 크기는 그대로인 채 줄 수만 늘 수 있다.
+    document.fonts.addEventListener("loadingdone", measure);
+    return () => {
+      observer.disconnect();
+      document.fonts.removeEventListener("loadingdone", measure);
+    };
   }, [note, open]);
 
   return (

@@ -1,4 +1,5 @@
 import { requireUser } from "@/lib/auth";
+import { hand } from "./hand-font";
 import { Preview } from "./preview";
 
 type Supabase = Awaited<ReturnType<typeof requireUser>>["supabase"];
@@ -110,14 +111,17 @@ export async function ReturnedRecord({
           </p>
         </div>
       ) : (
-        <article className="card">
-          <p className="small">
+        <article className={`clip ${hand.variable}`}>
+          <span className="clip-tape" aria-hidden="true" />
+          <p className="clip-label">
             {record.title} ·{" "}
             {new Date(record.created_at).toLocaleDateString("ko-KR", {
               timeZone: "Asia/Seoul",
             })}
           </p>
-          <Preview key={record.id} note={record.note} />
+          <div className="clip-paper">
+            <Preview key={record.id} note={record.note} />
+          </div>
         </article>
       )}
     </section>
