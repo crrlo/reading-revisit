@@ -546,8 +546,9 @@ body {
   .clip-tape {
     position: absolute;
     top: -16px;
-    left: calc(50% - 56px);
-    z-index: 2;
+    /* 라벨의 글자를 덮지 않게 오른쪽에 붙이고, 겹쳐도 라벨 아래에 깔린다 */
+    right: var(--page);
+    z-index: 1;
     width: 112px;
     height: 28px;
     background: rgb(194 191 180 / 0.7);
