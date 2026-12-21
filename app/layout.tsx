@@ -4,16 +4,11 @@ import { Suspense } from "react";
 import { Flash } from "./flash";
 import "./globals.css";
 
-// 본문 글꼴(Pretendard)과 손글씨 글꼴(나눔손글씨 암스테르담). 둘 다 OFL-1.1.
+// Pretendard (OFL-1.1) 하나만 쓴다.
 const body = localFont({
   src: "../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2",
   weight: "45 920",
   variable: "--font-body",
-});
-
-const hand = localFont({
-  src: "../node_modules/@kfonts/nanum-handwritting-amseuteleudam/amseuteleudam.woff2",
-  variable: "--font-hand",
 });
 
 export const metadata: Metadata = {
@@ -23,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko" className={`${body.variable} ${hand.variable} antialiased`}>
+    <html lang="ko" className={`${body.variable} antialiased`}>
       <body>
         {children}
         <Suspense>

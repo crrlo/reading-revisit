@@ -15,7 +15,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
       </Suspense>
 
       <form action={signInWithGoogle}>
-        <button type="submit" className="btn btn-main">
+        <button type="submit" className="btn btn-main btn-block">
           Google로 로그인
         </button>
       </form>

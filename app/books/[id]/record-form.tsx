@@ -30,7 +30,7 @@ export function RecordForm({ bookId }: { bookId: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="btn btn-main"
+        className="btn btn-main btn-block"
       >
         {pending ? "저장하는 중…" : "저장"}
       </button>

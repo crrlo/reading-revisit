@@ -26,7 +26,7 @@ export default function ErrorPage({
           <p role="alert">
             잠시 문제가 생겼습니다. 적어 둔 기록은 그대로 있습니다.
           </p>
-          <button type="button" className="btn btn-main" onClick={() => retry()}>
+          <button type="button" className="btn btn-main btn-block" onClick={() => retry()}>
             다시 시도
           </button>
         </div>
