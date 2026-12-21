@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { Star } from "../../star";
 import { finishBook } from "./actions";
 
 const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -19,22 +20,22 @@ export function FinishForm({
   );
 
   return (
-    <details className="rounded border px-3 py-2">
-      <summary className="cursor-pointer font-bold">다 읽었어요</summary>
+    <details>
+      <summary className="btn">다 읽었어요</summary>
 
-      <form action={action} className="space-y-3 pt-3">
+      <form action={action} className="card mt-4">
         {/* 저장에 실패해도 고른 값이 남도록, 값이 바뀌면 다시 그린다. */}
         <div
           key={`${state.year}-${state.month}-${state.rating}`}
-          className="space-y-3"
+          className="stack"
         >
-          <fieldset className="flex items-center gap-2">
-            <legend className="mb-1">읽은 달</legend>
+          <fieldset className="actions">
+            <legend className="mb-2">읽은 달</legend>
             <select
               name="year"
               aria-label="연도"
               defaultValue={state.year}
-              className="rounded border px-2 py-1"
+              className="field"
             >
               <option value="">연도</option>
               {years.map((year) => (
@@ -47,7 +48,7 @@ export function FinishForm({
               name="month"
               aria-label="월"
               defaultValue={state.month}
-              className="rounded border px-2 py-1"
+              className="field"
             >
               <option value="">월</option>
               {MONTHS.map((month) => (
@@ -58,24 +59,27 @@ export function FinishForm({
             </select>
           </fieldset>
 
-          <fieldset className="flex items-center gap-4">
-            <legend className="mb-1">별점</legend>
+          <fieldset className="actions">
+            <legend className="mb-2">별점</legend>
             {RATINGS.map((rating) => (
-              <label key={rating} className="flex items-center gap-1">
+              <label key={rating} className="chip">
                 <input
                   type="radio"
                   name="rating"
                   value={rating}
                   defaultChecked={state.rating === String(rating)}
                 />
-                ★{rating}
+                <span>
+                  <Star />
+                  {rating}
+                </span>
               </label>
             ))}
           </fieldset>
         </div>
 
         {state.error && (
-          <p role="alert" className="text-red-600">
+          <p role="alert" className="error">
             {state.error}
           </p>
         )}
@@ -83,7 +87,7 @@ export function FinishForm({
         <button
           type="submit"
           disabled={pending}
-          className="rounded border px-4 py-2 disabled:opacity-50"
+          className="btn"
         >
           {pending ? "저장하는 중…" : "저장"}
         </button>

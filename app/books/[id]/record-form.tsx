@@ -10,19 +10,19 @@ export function RecordForm({ bookId }: { bookId: string }) {
   );
 
   return (
-    <form action={action} className="space-y-3">
-      <label className="block space-y-1">
+    <form action={action} className="card">
+      <label className="stack">
         <span>무엇이든 한 줄</span>
         <textarea
           name="note"
           rows={2}
           defaultValue={state.note}
-          className="block w-full rounded border px-3 py-2"
+          className="field"
         />
       </label>
 
       {state.error && (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="error">
           {state.error}
         </p>
       )}
@@ -30,7 +30,7 @@ export function RecordForm({ bookId }: { bookId: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="rounded border px-4 py-2 disabled:opacity-50"
+        className="btn btn-main"
       >
         {pending ? "저장하는 중…" : "저장"}
       </button>

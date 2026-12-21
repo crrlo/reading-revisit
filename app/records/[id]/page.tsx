@@ -8,13 +8,15 @@ const UUID =
 
 export default function RecordPage({ params }: PageProps<"/records/[id]">) {
   return (
-    <main className="mx-auto w-full max-w-xl space-y-6 p-8">
-      <Link href="/" className="underline">
+    <main className="page">
+      <div className="wrap">
+      <Link href="/" className="textlink">
         ← 처음으로
       </Link>
       <Suspense fallback={<p>불러오는 중…</p>}>
         <FullRecord params={params} />
       </Suspense>
+      </div>
     </main>
   );
 }
@@ -45,15 +47,15 @@ async function FullRecord({
   if (bookError) throw new Error(bookError.message);
 
   return (
-    <article className="space-y-3">
-      <h1 className="text-2xl font-bold">{book.title}</h1>
-      <p className="text-sm text-gray-500">
+    <article className="stack">
+      <h1 className="title">{book.title}</h1>
+      <p className="small">
         {new Date(record.created_at).toLocaleDateString("ko-KR", {
           timeZone: "Asia/Seoul",
         })}
       </p>
-      <p className="whitespace-pre-wrap break-words">{record.note}</p>
-      <Link href={`/books/${record.book_id}`} className="underline">
+      <p className="card note">{record.note}</p>
+      <Link href={`/books/${record.book_id}`} className="textlink">
         책 화면으로
       </Link>
     </article>

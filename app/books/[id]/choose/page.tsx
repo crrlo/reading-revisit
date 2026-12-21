@@ -11,13 +11,15 @@ export default function ChoosePage({
   params,
 }: PageProps<"/books/[id]/choose">) {
   return (
-    <main className="mx-auto w-full max-w-xl space-y-6 p-8">
-      <Link href="/" className="underline">
+    <main className="page">
+      <div className="wrap">
+      <Link href="/" className="textlink">
         ← 처음으로
       </Link>
       <Suspense fallback={<p>불러오는 중…</p>}>
         <Choose params={params} />
       </Suspense>
+      </div>
     </main>
   );
 }
@@ -52,14 +54,14 @@ async function Choose({
   const left = records?.filter((record) => !record.decision).length ?? 0;
 
   return (
-    <section className="space-y-3">
-      <h1 className="text-2xl font-bold">{book.title}</h1>
-      <Link href={`/books/${id}`} className="underline">
+    <section className="stack">
+      <h1 className="title">{book.title}</h1>
+      <Link href={`/books/${id}`} className="textlink">
         책 화면으로
       </Link>
 
       {recordsError ? (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="error">
           기록을 불러오지 못했습니다.
         </p>
       ) : records.length === 0 ? (
@@ -71,24 +73,26 @@ async function Choose({
               ? `자주 볼 기록을 골라 주세요. 남은 기록 ${left}개`
               : "다 골랐습니다."}
           </p>
-          <ul className="space-y-3">
+          <ul className="stack">
             {records.map((record) => (
-              <li key={record.id} className="space-y-2 rounded border px-3 py-2">
-                <p className="whitespace-pre-wrap break-words">{record.note}</p>
+              <li key={record.id} className="card">
+                <p className="note">{record.note}</p>
                 {record.decision ? (
-                  <p className="font-bold">
+                  <span
+                    className={`badge ${record.decision === "keep" ? "badge-red" : "badge-orange"}`}
+                  >
                     {record.decision === "keep" ? "자주보기로 함" : "보관해둠"}
-                  </p>
+                  </span>
                 ) : (
                   <form
                     action={chooseRecord.bind(null, id, record.id)}
-                    className="flex gap-2"
+                    className="actions"
                   >
                     <button
                       type="submit"
                       name="decision"
                       value="keep"
-                      className="rounded border px-3 py-1"
+                      className="btn btn-main"
                     >
                       자주보기
                     </button>
@@ -96,7 +100,7 @@ async function Choose({
                       type="submit"
                       name="decision"
                       value="pass"
-                      className="rounded border px-3 py-1"
+                      className="btn"
                     >
                       보관해두기
                     </button>

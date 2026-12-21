@@ -1,26 +1,242 @@
+/* 디자인 규칙: docs/design.md. 밝은 화면 하나만 쓴다. */
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  /* 색 */
+  --paper: #f6f0e4;
+  --surface: #fefbf3;
+  --ink: #1a1612;
+  --accent: #d12c26;
+  --accent-soft: #fae7e2;
+  --line: rgba(26, 22, 18, 0.25);
+  --muted: rgba(26, 22, 18, 0.7);
+  --error: #b3261e; /* 시스템 색: 오류 */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* 간격 · 모양 */
+  --page: 32px;
+  --card: 24px;
+  --gap: 16px;
+  --radius: 8px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body), sans-serif;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+@layer components {
+  .page {
+    width: 100%;
+    padding: var(--page);
+  }
+  .wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    display: grid;
+    gap: var(--page);
+  }
+  .stack {
+    display: grid;
+    gap: var(--gap);
+  }
+  .between {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--gap);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap);
+  }
+
+  .title,
+  .heading {
+    font-family: var(--font-hand), var(--font-body), sans-serif;
+    line-height: 1.3;
+  }
+  .title {
+    font-size: 36px;
+  }
+  .heading {
+    font-size: 26px;
+  }
+  .small {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .note {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+  .textlink {
+    text-decoration: underline;
+    justify-self: start;
+  }
+  .error {
+    color: var(--error);
+  }
+
+  /* 카드와 줄: 선 없이 바탕으로 묶는다 */
+  .card,
+  .row {
+    background: var(--surface);
+    border-radius: var(--radius);
+  }
+  .card {
+    padding: var(--card);
+    display: grid;
+    gap: var(--gap);
+  }
+  .row {
+    padding: var(--gap) var(--card);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--gap);
+  }
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  /* 버튼과 선택 칩. 손글씨는 아래로 치우쳐 있어 위 여백을 조금 줄인다 */
+  .btn,
+  .chip span {
+    position: relative;
+    display: inline-block;
+    justify-self: start;
+    cursor: pointer;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--ink);
+    font-family: var(--font-hand), var(--font-body), sans-serif;
+    line-height: 1.2;
+    padding: calc(4px - 0.085em) 16px calc(4px + 0.085em);
+  }
+  .btn {
+    font-size: 20px;
+    white-space: nowrap;
+  }
+  .btn-main {
+    font-size: 24px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .chip {
+    position: relative;
+  }
+  .chip input {
+    position: absolute;
+    opacity: 0;
+  }
+  .chip span {
+    font-size: 24px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .chip input:checked + span {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .chip input:focus-visible + span,
+  .btn:focus-visible,
+  .field:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 4px;
+  }
+  /* 눈에 보이는 높이는 작아도 누르는 영역은 44px */
+  .btn::after,
+  .chip span::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+  }
+  summary.btn {
+    list-style: none;
+    width: fit-content;
+  }
+  summary.btn::-webkit-details-marker {
+    display: none;
+  }
+
+  /* 입력 칸 */
+  .field {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-size: 16px;
+  }
+  textarea.field,
+  input.field {
+    display: block;
+    width: 100%;
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--error);
+  }
+  .field::placeholder {
+    color: var(--muted);
+  }
+
+  /* 배지: 옅은 바탕 라벨 */
+  .badge {
+    display: inline-block;
+    justify-self: start;
+    border-radius: 4px;
+    padding: 0 8px;
+    font-size: 14px;
+    line-height: 26px;
+    white-space: nowrap;
+  }
+  .badge-green {
+    background: #d8efdc;
+    color: #196632;
+  }
+  .badge-navy {
+    background: #dde8ff;
+    color: #375292;
+  }
+  .badge-red {
+    background: #ffdfdc;
+    color: #883835;
+  }
+  .badge-orange {
+    background: #fae3d1;
+    color: #804300;
+  }
+
+  /* 별 아이콘 */
+  .star {
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    margin-right: 4px;
+    vertical-align: -0.07em;
+    opacity: 0.55;
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+  .chip .star {
+    vertical-align: -0.14em;
+  }
+  .chip input:checked + span .star {
+    opacity: 1;
+  }
 }

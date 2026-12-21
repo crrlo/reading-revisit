@@ -3,13 +3,16 @@ import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
 import { signOut } from "./auth/actions";
 import { ReturnedRecord } from "./returned-record";
+import { Star } from "./star";
 
 export default function HomePage() {
   return (
-    <main className="mx-auto w-full max-w-xl space-y-6 p-8">
-      <Suspense fallback={<p>불러오는 중…</p>}>
-        <Home />
-      </Suspense>
+    <main className="page">
+      <div className="wrap">
+        <Suspense fallback={<p>불러오는 중…</p>}>
+          <Home />
+        </Suspense>
+      </div>
     </main>
   );
 }
@@ -24,7 +27,7 @@ async function Home() {
 
   const { data: finishedBooks, error: finishedError } = await supabase
     .from("books")
-    .select("id, title")
+    .select("id, title, read_month, rating")
     .eq("status", "finished")
     .order("read_month", { ascending: false })
     .order("created_at", { ascending: false });
@@ -36,51 +39,48 @@ async function Home() {
     .eq("books.status", "reading")
     .order("created_at", { ascending: false })
     .limit(1);
-  const lastBook =
-    books?.find((book) => book.id === lastRecords?.[0]?.book_id) ?? books?.[0];
+  // 직전 책을 목록 맨 앞에 둔다.
+  const lastBookId = lastRecords?.[0]?.book_id;
+  const readingBooks = [...(books ?? [])].sort(
+    (a, b) => Number(b.id === lastBookId) - Number(a.id === lastBookId),
+  );
 
   return (
     <>
-      <header className="flex items-center justify-between gap-4">
-        <p>{user.email}</p>
+      <header className="between">
+        <span className="small">{user.email}</span>
         <form action={signOut}>
-          <button type="submit" className="rounded border px-3 py-1">
+          <button type="submit" className="btn">
             로그아웃
           </button>
         </form>
       </header>
 
+      <h1 className="title">다시 만나는 구절</h1>
+
       <ReturnedRecord supabase={supabase} userId={user.id} />
 
-      <section className="space-y-3">
-        <div className="flex items-center justify-between gap-4">
-          <h2 className="text-xl font-bold">읽는 중인 책</h2>
-          <Link href="/books/new" className="rounded border px-3 py-1">
+      <section className="stack">
+        <div className="between">
+          <h2 className="heading">읽는 중인 책</h2>
+          <Link href="/books/new" className="btn btn-main">
             책 추가
           </Link>
         </div>
 
-        {lastBook && (
-          <Link
-            href={`/books/${lastBook.id}`}
-            className="block rounded border px-3 py-2 font-bold"
-          >
-            기록 남기기: {lastBook.title}
-          </Link>
-        )}
-
         {error ? (
-          <p role="alert" className="text-red-600">
+          <p role="alert" className="error">
             책 목록을 불러오지 못했습니다.
           </p>
-        ) : books.length === 0 ? (
+        ) : readingBooks.length === 0 ? (
           <p>아직 읽는 중인 책이 없습니다.</p>
         ) : (
-          <ul className="divide-y rounded border">
-            {books.map((book) => (
-              <li key={book.id}>
-                <Link href={`/books/${book.id}`} className="block px-3 py-2">
-                  {book.title}
+          <ul className="stack">
+            {readingBooks.map((book) => (
+              <li key={book.id} className="row">
+                <Link href={`/books/${book.id}`}>{book.title}</Link>
+                <Link href={`/books/${book.id}`} className="btn">
+                  기록 남기기
                 </Link>
               </li>
             ))}
@@ -88,20 +88,28 @@ async function Home() {
         )}
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-xl font-bold">읽은 책</h2>
+      <section className="stack">
+        <h2 className="heading">읽은 책</h2>
         {finishedError ? (
-          <p role="alert" className="text-red-600">
+          <p role="alert" className="error">
             읽은 책 목록을 불러오지 못했습니다.
           </p>
         ) : finishedBooks.length === 0 ? (
           <p>아직 읽은 책이 없습니다.</p>
         ) : (
-          <ul className="divide-y rounded border">
+          <ul className="stack">
             {finishedBooks.map((book) => (
               <li key={book.id}>
-                <Link href={`/books/${book.id}`} className="block px-3 py-2">
-                  {book.title}
+                <Link href={`/books/${book.id}`} className="row">
+                  <span>{book.title}</span>
+                  <span className="meta">
+                    <span className="small">{shortMonth(book.read_month)}</span>
+                    <span>
+                      <Star />
+                      {book.rating}
+                    </span>
+                    <span className="badge badge-navy">읽은 책</span>
+                  </span>
                 </Link>
               </li>
             ))}
@@ -110,4 +118,11 @@ async function Home() {
       </section>
     </>
   );
+}
+
+// "2026-12-01" → "26년도 12월"
+function shortMonth(value: string | null) {
+  if (!value) return "";
+  const [year, month] = value.split("-");
+  return `${year.slice(2)}년도 ${Number(month)}월`;
 }

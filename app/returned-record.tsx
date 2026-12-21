@@ -95,17 +95,17 @@ export async function ReturnedRecord({
   });
 
   return (
-    <section className="space-y-3">
-      <h2 className="text-xl font-bold">다시 만난 기록</h2>
+    <section className="stack">
+      <h2 className="heading">다시 만난 기록</h2>
       {record === undefined ? (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="error">
           다시 만날 기록을 불러오지 못했습니다.
         </p>
       ) : record === null ? (
         <p>아직 다시 만날 기록이 없습니다.</p>
       ) : (
-        <article className="space-y-2 rounded border px-3 py-2">
-          <p className="text-sm text-gray-500">
+        <article className="card">
+          <p className="small">
             {record.title} ·{" "}
             {new Date(record.created_at).toLocaleDateString("ko-KR", {
               timeZone: "Asia/Seoul",

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
+import { Star } from "../../star";
 import { FinishForm } from "./finish-form";
 import { RecordForm } from "./record-form";
 
@@ -12,18 +13,27 @@ const STATUS_LABEL: Record<string, string> = {
   wishlist: "읽고 싶은 책",
 };
 
+const STATUS_BADGE: Record<string, string> = {
+  reading: "badge-green",
+  finished: "badge-navy",
+  stopped: "badge-orange",
+  wishlist: "badge-orange",
+};
+
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default function BookPage({ params }: PageProps<"/books/[id]">) {
   return (
-    <main className="mx-auto w-full max-w-xl space-y-6 p-8">
-      <Link href="/" className="underline">
+    <main className="page">
+      <div className="wrap">
+      <Link href="/" className="textlink">
         ← 처음으로
       </Link>
       <Suspense fallback={<p>불러오는 중…</p>}>
         <Book params={params} />
       </Suspense>
+      </div>
     </main>
   );
 }
@@ -52,14 +62,6 @@ async function Book({ params }: Pick<PageProps<"/books/[id]">, "params">) {
 
   // 읽은 달은 "2026-12-01"처럼 저장되어 있다.
   const [readYear, readMonth] = book.read_month?.split("-") ?? [];
-  const summary = [
-    STATUS_LABEL[book.status],
-    readYear && `${readYear}년 ${Number(readMonth)}월`,
-    book.rating && `★${book.rating}`,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-
   // 고를 수 있는 연도: 올해부터 10년 전까지
   const thisYear = Number(
     new Intl.DateTimeFormat("en-US", {
@@ -71,9 +73,24 @@ async function Book({ params }: Pick<PageProps<"/books/[id]">, "params">) {
 
   return (
     <>
-      <section className="space-y-2">
-        <h1 className="text-2xl font-bold">{book.title}</h1>
-        <p>{summary}</p>
+      <section className="stack">
+        <h1 className="title">{book.title}</h1>
+        <p className="meta">
+          <span className={`badge ${STATUS_BADGE[book.status]}`}>
+            {STATUS_LABEL[book.status]}
+          </span>
+          {readYear && (
+            <span>
+              {readYear}년 {Number(readMonth)}월
+            </span>
+          )}
+          {book.rating && (
+            <span>
+              <Star />
+              {book.rating}
+            </span>
+          )}
+        </p>
       </section>
 
       {book.status === "reading" && <FinishForm bookId={id} years={years} />}
@@ -82,7 +99,7 @@ async function Book({ params }: Pick<PageProps<"/books/[id]">, "params">) {
         records?.some((record) => !record.decision) && (
           <Link
             href={`/books/${id}/choose`}
-            className="block rounded border px-3 py-2 font-bold"
+            className="btn"
           >
             자주 볼 것 고르기
           </Link>
@@ -90,20 +107,20 @@ async function Book({ params }: Pick<PageProps<"/books/[id]">, "params">) {
 
       <RecordForm bookId={id} />
 
-      <section className="space-y-3">
-        <h2 className="text-xl font-bold">남긴 기록</h2>
+      <section className="stack">
+        <h2 className="heading">남긴 기록</h2>
         {recordsError ? (
-          <p role="alert" className="text-red-600">
+          <p role="alert" className="error">
             기록을 불러오지 못했습니다.
           </p>
         ) : records.length === 0 ? (
           <p>아직 기록이 없습니다.</p>
         ) : (
-          <ul className="divide-y rounded border">
+          <ul className="stack">
             {records.map((record) => (
-              <li key={record.id} className="space-y-1 px-3 py-2">
-                <p className="whitespace-pre-wrap break-words">{record.note}</p>
-                <p className="text-sm text-gray-500">
+              <li key={record.id} className="card">
+                <p className="note">{record.note}</p>
+                <p className="small">
                   {new Date(record.created_at).toLocaleDateString("ko-KR", {
                     timeZone: "Asia/Seoul",
                   })}

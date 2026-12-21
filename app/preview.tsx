@@ -27,12 +27,12 @@ export function Preview({
   }, [note]);
 
   return (
-    <div className="space-y-2">
-      <p ref={ref} className="line-clamp-3 whitespace-pre-wrap break-words">
+    <div className="stack">
+      <p ref={ref} className="note line-clamp-3">
         {note}
       </p>
       {overflows && (
-        <Link href={`/records/${recordId}`} className="underline">
+        <Link href={`/records/${recordId}`} className="textlink">
           더보기
         </Link>
       )}
