@@ -583,3 +583,42 @@ body {
     );
   }
 }
+
+/* 겹쳐 넘기기 */
+@layer components {
+  .clip-stack {
+    position: relative;
+    display: grid;
+    isolation: isolate;
+  }
+  .clip-stack > .clip {
+    z-index: 1;
+    animation: clip-in 0.3s ease-out;
+  }
+  .clip-under {
+    position: absolute;
+    top: calc(var(--gap) + var(--card));
+    bottom: 0;
+    left: 4px;
+    right: 4px;
+    display: grid;
+    filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.18));
+  }
+  .clip-under-0 {
+    transform: rotate(1.5deg);
+  }
+  .clip-under-1 {
+    transform: rotate(-2.5deg);
+  }
+  @keyframes clip-in {
+    from {
+      opacity: 0;
+      transform: translateX(24px) rotate(3deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .clip-stack > .clip {
+      animation: none;
+    }
+  }
+}

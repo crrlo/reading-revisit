@@ -1,10 +1,14 @@
 import { requireUser } from "@/lib/auth";
 import { hand } from "./hand-font";
-import { Preview } from "./preview";
+import { ReturnedCards, type ReturnedCard } from "./returned-cards";
 
 type Supabase = Awaited<ReturnType<typeof requireUser>>["supabase"];
 
 const WAIT_DAYS = 7;
+
+// 이 시각 전에 고른 기록만 다시 만난다.
+const cutoffTime = () =>
+  new Date(Date.now() - WAIT_DAYS * 24 * 60 * 60 * 1000).toISOString();
 
 // 오늘(한국 시간) 보여 줄 기록의 id. 없으면 골라서 저장한다.
 async function todaysRecordId(supabase: Supabase, userId: string) {
@@ -26,12 +30,11 @@ async function todaysRecordId(supabase: Supabase, userId: string) {
   if (picked) return picked;
 
   // 후보: 간직한 지 7일이 지난 기록
-  const cutoff = new Date(Date.now() - WAIT_DAYS * 24 * 60 * 60 * 1000);
   const { data: candidates, error } = await supabase
     .from("records")
     .select("id, decided_at, daily_returns(day)")
     .eq("decision", "keep")
-    .lte("decided_at", cutoff.toISOString());
+    .lte("decided_at", cutoffTime());
   if (error) throw new Error(error.message);
 
   // 한 번도 안 돌아온 것, 그다음 돌아온 지 가장 오래된 것부터
@@ -62,25 +65,31 @@ async function todaysRecordId(supabase: Supabase, userId: string) {
   return saved[0]?.record_id ?? findToday("record_id, day");
 }
 
-async function loadReturned(supabase: Supabase, userId: string) {
-  const id = await todaysRecordId(supabase, userId);
-  if (!id) return null;
+// 오늘의 기록을 맨 앞에 두고, 그 뒤에 다른 자주보기 기록(7일 지난 것)을 둔다.
+async function loadReturned(
+  supabase: Supabase,
+  userId: string,
+): Promise<ReturnedCard[]> {
+  const todayId = await todaysRecordId(supabase, userId);
+  if (!todayId) return [];
 
-  const { data: record, error } = await supabase
+  const { data: records, error } = await supabase
     .from("records")
-    .select("id, note, created_at, book_id")
-    .eq("id", id)
-    .single();
+    .select("id, note, created_at, books(title)")
+    .or(`id.eq.${todayId},and(decision.eq.keep,decided_at.lte.${cutoffTime()})`)
+    .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
 
-  const { data: book, error: bookError } = await supabase
-    .from("books")
-    .select("title")
-    .eq("id", record.book_id)
-    .single();
-  if (bookError) throw new Error(bookError.message);
-
-  return { ...record, title: book.title as string };
+  return records
+    .sort((a, b) => Number(b.id === todayId) - Number(a.id === todayId))
+    .map((record) => ({
+      id: record.id,
+      note: record.note,
+      title: (record.books as unknown as { title: string }).title,
+      date: new Date(record.created_at).toLocaleDateString("ko-KR", {
+        timeZone: "Asia/Seoul",
+      }),
+    }));
 }
 
 export async function ReturnedRecord({
@@ -90,7 +99,7 @@ export async function ReturnedRecord({
   supabase: Supabase;
   userId: string;
 }) {
-  const record = await loadReturned(supabase, userId).catch((error) => {
+  const records = await loadReturned(supabase, userId).catch((error) => {
     console.error("ReturnedRecord", error.message);
     return undefined;
   });
@@ -98,11 +107,11 @@ export async function ReturnedRecord({
   return (
     <section className="stack">
       <h2 className="heading">다시 만난 기록</h2>
-      {record === undefined ? (
+      {records === undefined ? (
         <p role="alert" className="error">
           다시 만날 기록을 불러오지 못했습니다.
         </p>
-      ) : record === null ? (
+      ) : records.length === 0 ? (
         <div className="stack">
           <p>아직 다시 만날 기록이 없습니다.</p>
           <p className="small">
@@ -111,18 +120,9 @@ export async function ReturnedRecord({
           </p>
         </div>
       ) : (
-        <article className={`clip ${hand.variable}`}>
-          <span className="clip-tape" aria-hidden="true" />
-          <p className="clip-label">
-            {record.title} ·{" "}
-            {new Date(record.created_at).toLocaleDateString("ko-KR", {
-              timeZone: "Asia/Seoul",
-            })}
-          </p>
-          <div className="clip-paper">
-            <Preview key={record.id} note={record.note} />
-          </div>
-        </article>
+        <div className={hand.variable}>
+          <ReturnedCards cards={records} />
+        </div>
       )}
     </section>
   );
